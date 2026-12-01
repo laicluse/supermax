@@ -10,7 +10,7 @@
 	--supermax-default-navigation-divider: light-dark(#e4e6e9, #2c3036);
 	--supermax-default-load-error: light-dark(#b4261b, #ff8f80);
 	--supermax-default-backdrop: light-dark(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.55));
-	--supermax-default-shadow: 0 10px 30px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5));
+	--supermax-default-shadow: none;
 	--supermax-default-radius: 0;
 	--supermax-default-notice-veil: linear-gradient(
 		light-dark(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.5)),
@@ -35,7 +35,6 @@
 		--supermax-default-navigation-divider: #e4e6e9;
 		--supermax-default-load-error: #b4261b;
 		--supermax-default-backdrop: rgba(0, 0, 0, 0.34);
-		--supermax-default-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 		--supermax-default-notice-veil: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.16));
 		--supermax-default-notice-success-surface: #eef7f0;
 		--supermax-default-notice-success-ink: #1b7f3b;

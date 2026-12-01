@@ -740,7 +740,7 @@ test("renderer faults dispose frustum faces and updates while preserving an exis
 	}
 });
 
-test("default paint stays opaque in a browser without light-dark() and keeps its shadow in one with it", async () => {
+test("default paint stays opaque in a browser without light-dark() and draws no shadow in either", async () => {
 	const server = await serveDocs();
 	const browser = await openBrowser();
 	try {
@@ -821,7 +821,7 @@ test("default paint stays opaque in a browser without light-dark() and keeps its
 		for (const [browserKind, seen] of Object.entries({ current: paint.current, older: paint.older })) {
 			for (const part of ["error", "success", "modal"]) {
 				assert.equal(seen[part].background, 1, `${browserKind} ${part} background`);
-				assert.notEqual(seen[part].shadow, "none", `${browserKind} ${part} shadow`);
+				assert.equal(seen[part].shadow, "none", `${browserKind} ${part} shadow`);
 			}
 			assert.ok(seen.backdrop > 0, `${browserKind} backdrop`);
 		}
