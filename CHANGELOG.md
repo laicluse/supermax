@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- The default renderer keeps its surfaces, backdrop and notice colours in a browser without `light-dark()`, such as Safari before 17.5. Its paint tokens held only `light-dark()`, which such a browser keeps as text that resolves to nothing, so modals and notices turned transparent and the frustum fade turned black; there the tokens now take their light values. A browser with `light-dark()` reads the same tokens as before.
+- Default modals and notices now show their shadow, in every browser. `light-dark()` chooses between colours, and in newer browsers between images, but never between whole shadows, so the token that wrapped the shadow in it was dropped everywhere; the shadow now picks only its colour per scheme. The notice veil picks its gradient stops the same way, so it also shows in a browser that accepts only colours there.
 - A size the user set below a larger form's own minimum keeps the smaller form at that size. A form that declares a `min` or `minHeight` above its owner's used to pull the cell or row up to that minimum, so a divider could not reach the sizes of the smaller form.
 - A form of a split row that starts above the height its `aspectRatio` fits is no longer chosen; the row keeps a smaller form.
 - A row's `resizeMax` leaves out a form that waits for more width than the row has, so the divider ends where the forms that are there end.

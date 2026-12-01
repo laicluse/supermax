@@ -10,11 +10,11 @@
 	--supermax-default-navigation-divider: light-dark(#e4e6e9, #2c3036);
 	--supermax-default-load-error: light-dark(#b4261b, #ff8f80);
 	--supermax-default-backdrop: light-dark(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.55));
-	--supermax-default-shadow: light-dark(0 10px 30px rgba(0, 0, 0, 0.18), 0 10px 30px rgba(0, 0, 0, 0.5));
+	--supermax-default-shadow: 0 10px 30px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5));
 	--supermax-default-radius: 0;
-	--supermax-default-notice-veil: light-dark(
-		linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.16)),
-		linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.35))
+	--supermax-default-notice-veil: linear-gradient(
+		light-dark(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.5)),
+		light-dark(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.35))
 	);
 	--supermax-default-notice-success-surface: light-dark(#eef7f0, #17271c);
 	--supermax-default-notice-success-ink: light-dark(#1b7f3b, #7fd39a);
@@ -22,6 +22,28 @@
 	--supermax-default-notice-error-ink: light-dark(#b4261b, #ff9b8d);
 	--supermax-default-notice-action-surface: light-dark(#edf4fc, #182436);
 	--supermax-default-notice-action-ink: light-dark(#0b63c4, #8bbaff);
+}
+/* allow-comment: a browser without light-dark(), such as Safari before 17.5, keeps a token that holds it as text that resolves to nothing, so surfaces turn transparent. There the tokens take their light values; a browser with light-dark() skips this block. */
+@supports not (color: light-dark(#000, #fff)) {
+	:where(:root) {
+		--supermax-default-canvas: #000000;
+		--supermax-default-surface: #ffffff;
+		--supermax-default-modal-surface: #ffffff;
+		--supermax-default-muted-surface: #f1f2f4;
+		--supermax-default-ink: #15171a;
+		--supermax-default-muted: #646b75;
+		--supermax-default-navigation-divider: #e4e6e9;
+		--supermax-default-load-error: #b4261b;
+		--supermax-default-backdrop: rgba(0, 0, 0, 0.34);
+		--supermax-default-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+		--supermax-default-notice-veil: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.16));
+		--supermax-default-notice-success-surface: #eef7f0;
+		--supermax-default-notice-success-ink: #1b7f3b;
+		--supermax-default-notice-error-surface: #fcf0ee;
+		--supermax-default-notice-error-ink: #b4261b;
+		--supermax-default-notice-action-surface: #edf4fc;
+		--supermax-default-notice-action-ink: #0b63c4;
+	}
 }
 .supermax-workspace {
 	background: transparent;
