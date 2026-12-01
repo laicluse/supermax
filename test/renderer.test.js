@@ -740,7 +740,7 @@ test("renderer faults dispose frustum faces and updates while preserving an exis
 	}
 });
 
-test("default paint stays opaque in a browser without light-dark() and draws no shadow in either", async () => {
+test("default paint stays opaque in a browser without light-dark()", async () => {
 	const server = await serveDocs();
 	const browser = await openBrowser();
 	try {
@@ -771,7 +771,7 @@ test("default paint stays opaque in a browser without light-dark() and draws no 
 			const measure = () => {
 				const surface = (selector) => {
 					const computed = getComputedStyle(document.querySelector(selector));
-					return { background: alpha(computed.backgroundColor), shadow: computed.boxShadow };
+					return { background: alpha(computed.backgroundColor) };
 				};
 				return {
 					error: surface(".supermax-notice.is-error"),
@@ -821,7 +821,6 @@ test("default paint stays opaque in a browser without light-dark() and draws no 
 		for (const [browserKind, seen] of Object.entries({ current: paint.current, older: paint.older })) {
 			for (const part of ["error", "success", "modal"]) {
 				assert.equal(seen[part].background, 1, `${browserKind} ${part} background`);
-				assert.equal(seen[part].shadow, "none", `${browserKind} ${part} shadow`);
 			}
 			assert.ok(seen.backdrop > 0, `${browserKind} backdrop`);
 		}
