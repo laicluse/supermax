@@ -157,7 +157,9 @@ const factories = {
 			stop.setAttribute("offset", String(offset));
 			stop.setAttribute("class", offset === 0 ? "supermax-frustum-near" : "supermax-frustum-far");
 			const delta = offset === 0 ? 0.05 : -0.05;
-			stop.style.setProperty("stop-color", `light-dark(rgb(0 0 0 / ${Math.max(0, light + delta)}), rgb(255 255 255 / ${Math.max(0, dark + delta)}))`);
+			const near = `rgb(0 0 0 / ${Math.max(0, light + delta)})`;
+			const both = `light-dark(${near}, rgb(255 255 255 / ${Math.max(0, dark + delta)}))`;
+			stop.style.setProperty("stop-color", CSS.supports("stop-color", both) ? both : near);
 			gradient.append(stop);
 		}
 		defs.append(gradient);

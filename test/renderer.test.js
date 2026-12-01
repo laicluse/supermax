@@ -739,3 +739,93 @@ test("renderer faults dispose frustum faces and updates while preserving an exis
 		await server.close();
 	}
 });
+
+test("default paint stays opaque in a browser without light-dark()", async () => {
+	const server = await serveDocs();
+	const browser = await openBrowser();
+	try {
+		const page = await browser.newPage();
+		await page.goto(`${server.url}/blank`);
+		const paint = await page.evaluate(async () => {
+			const { Navigator, Workspace } = await import("/src/index.js");
+			// allow-comment: a browser without light-dark() also fails `@supports (color: light-dark(...))`; renaming the function in the stylesheet text gives this browser that same reading.
+			const read = async (path) => (await fetch(path)).text();
+			const shell = (await read("/src/workspace.css")).replace(/@import[^;]+;/, "");
+			const renderer = await read("/src/default-renderer.css");
+			const older = (css) => css.replaceAll("light-dark(", "unsupported-light-dark(");
+			const style = document.createElement("style");
+			document.head.append(style);
+			const host = document.createElement("div");
+			host.style.cssText = "width:600px;height:400px";
+			document.body.append(host);
+			const workspace = new Workspace(host, { navigator: new Navigator({ root: "home", minViewportHeight: 100, destinations: { home: { title: "Home", min: 200, max: "*", preferred: 300 } } }), content: () => document.createElement("main") });
+			workspace.notify({ id: "failed", scope: "workspace", kind: "error", message: "Not saved" });
+			workspace.notify({ id: "saved", scope: "workspace", kind: "success", persistent: true, message: "Saved" });
+			workspace.openModal({ title: "Edit", content: () => ({ element: document.createElement("p") }) }, { from: null });
+			const alpha = (colour) => {
+				const probe = document.createElement("canvas").getContext("2d");
+				probe.fillStyle = colour;
+				probe.fillRect(0, 0, 1, 1);
+				return probe.getImageData(0, 0, 1, 1).data[3] / 255;
+			};
+			const measure = () => {
+				const surface = (selector) => {
+					const computed = getComputedStyle(document.querySelector(selector));
+					return { background: alpha(computed.backgroundColor) };
+				};
+				return {
+					error: surface(".supermax-notice.is-error"),
+					success: surface(".supermax-notice.is-success"),
+					modal: surface(".supermax-modal"),
+					backdrop: alpha(getComputedStyle(document.querySelector(".supermax-backdrop")).backgroundColor),
+				};
+			};
+			const override = ":root { --supermax-default-modal-surface: rgb(1, 2, 3); }";
+			const background = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+			const scheme = (css) => {
+				style.textContent = css;
+				document.documentElement.style.colorScheme = "dark";
+				const dark = background(".supermax-notice.is-error");
+				document.documentElement.style.colorScheme = "";
+				style.textContent = css + override;
+				const overridden = background(".supermax-modal");
+				style.textContent = css;
+				return { dark, overridden };
+			};
+			style.textContent = shell + renderer;
+			const current = { ...measure(), ...scheme(shell + renderer) };
+			style.textContent = older(shell + renderer);
+			const olderSeen = { ...measure(), ...scheme(older(shell + renderer)) };
+			const { DEFAULT_RENDERER } = await import("/src/index.js");
+			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			const defs = document.createElementNS(svg.namespaceURI, "defs");
+			const face = document.createElementNS(svg.namespaceURI, "path");
+			svg.append(defs, face);
+			document.body.append(svg);
+			const supports = CSS.supports;
+			CSS.supports = (...args) => !args.join(" ").includes("light-dark(") && supports.apply(CSS, args);
+			try {
+				DEFAULT_RENDERER.frustum({ root: face, document, side: "top", geometry: {}, defs, id: "fade" });
+			} finally {
+				CSS.supports = supports;
+			}
+			const stops = [...defs.querySelectorAll("stop")].map((stop) => stop.style.getPropertyValue("stop-color"));
+			return { current, older: olderSeen, stops };
+		});
+		assert.equal(paint.current.dark, "rgb(46, 27, 25)", "a browser with light-dark() keeps the dark palette");
+		assert.equal(paint.older.dark, "rgb(252, 240, 238)", "a browser without it takes the light palette");
+		assert.deepEqual(paint.stops.map((colour) => colour.startsWith("rgb(0 0 0") || colour.startsWith("rgba(0, 0, 0")), [true, true], `frustum stops ${paint.stops}`);
+		for (const browserKind of ["current", "older"]) {
+			assert.equal(paint[browserKind].overridden, "rgb(1, 2, 3)", `${browserKind} host override`);
+		}
+		for (const [browserKind, seen] of Object.entries({ current: paint.current, older: paint.older })) {
+			for (const part of ["error", "success", "modal"]) {
+				assert.equal(seen[part].background, 1, `${browserKind} ${part} background`);
+			}
+			assert.ok(seen.backdrop > 0, `${browserKind} backdrop`);
+		}
+	} finally {
+		await browser.close();
+		await server.close();
+	}
+});
